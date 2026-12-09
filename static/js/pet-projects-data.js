@@ -39,4 +39,13 @@ export const petProjectsData = [
     repo: 'https://github.com/ars000/patents_bot',
     technologies: ['Google Apps Script', 'Telegram Bot API', 'JavaScript', 'Node.js'],
   },
+  {
+    id: 'docs',
+    title: 'Генератор кадровых документов',
+    description:
+      'Десктоп для Windows, генератор кадровых документов: Excel/CSV сотрудников из выгрузки 1С:ЗУП + реквизиты работодателя → пакет согласий на ПДн и трудовых договоров в Word. Всё на машине пользователя, без отправки персональных данных в сеть. Готовый .exe на PyInstaller.',
+    image: './img/pet-projects/docs.webp',
+    repo: 'https://github.com/ars000/personnel-docs-generator',
+    technologies: ['Python', 'Tkinter', 'python-docx', 'openpyxl', 'PyInstaller'],
+  },
 ];
