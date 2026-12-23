@@ -37,8 +37,9 @@ alwaysApply: false
 
 - Формат: WebP в `static/img/pet-projects/`.
 - Сейчас все обложки **800×594** px (ширина фиксирована, высота такая же у каждого файла).
-- На экране кадр **16∶9**: в `_main.scss` у `.pet-project__img` — `aspect-ratio: 16 / 9`, `object-fit: cover`, `object-position: top center` (лишнее по высоте обрезается снизу).
-- В `renderPetProjects()` у `<img>` стоят `width="800"` `height="450"` — только подсказка браузеру под 16∶9 до загрузки; **450 не из размеров файлов**, при смене пропорций править и CSS, и эти атрибуты вместе.
+- В `_main.scss` у `.pet-project__img` — `aspect-ratio: 800 / 594`, `object-fit: cover`, `object-position: top center`; высота известна до загрузки lazy-картинки (иначе съезжает pin секций ниже).
+- В `renderPetProjects()` у `<img>` стоят `width="800"` `height="300"` — только подсказка браузеру; при смене пропорций обложек править `aspect-ratio` в CSS.
+- Карточки выводятся в обратном порядке массива (`reverse()` в `renderPetProjects()`).
 
 ## Поведение ссылок (не менять без необходимости)
 

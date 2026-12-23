@@ -15,7 +15,7 @@ npm run build    # dist/
 npm run preview  # проверка dist/
 ```
 
-Правки — только в `static/` (`index.html`, `scss/`, `js/`, `img/`). Список работ в `static/js/works-data.js`. `dist/` и `node_modules/` в git не коммитятся.
+Правки — только в `static/` (`index.html`, `scss/`, `js/`, `img/`, `favicons/`). Список работ — `static/js/works-data.js`, пет-проекты — `static/js/pet-projects-data.js`. Стили: `scss/_variables.scss` (цвета и переменные) и `scss/_main.scss`. `dist/` и `node_modules/` в git не коммитятся.
 
 ## Git и публикация
 

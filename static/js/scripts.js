@@ -1,81 +1,28 @@
-import * as bootstrap from 'bootstrap';
+import { Modal, Offcanvas } from 'bootstrap';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Swiper from 'swiper/bundle';
-import DirectionReveal from './direction-reveal.js';
+import Swiper from 'swiper';
+import { Manipulation, Navigation } from 'swiper/modules';
 import { worksData } from './works-data.js';
 import { petProjectsData } from './pet-projects-data.js';
 
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.css';
-import 'swiper/css/bundle';
+import 'swiper/css';
+import 'swiper/css/navigation';
 import '../scss/styles.scss';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const worksById = new Map(worksData.map((work) => [work.id, work]));
-const WORKS_VISIBLE_ROWS = 3;
 
-function getWorksColumnsPerRow() {
-  if (window.matchMedia('(min-width: 992px)').matches) return 3;
-  if (window.matchMedia('(min-width: 576px)').matches) return 2;
-  return 1;
-}
-
-function getWorksVisibleLimit() {
-  return getWorksColumnsPerRow() * WORKS_VISIBLE_ROWS;
-}
-
-function onReady(callback) {
+function onReady(cb) {
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', callback, { once: true });
+    document.addEventListener('DOMContentLoaded', cb, { once: true });
   } else {
-    callback();
+    cb();
   }
-}
-
-/**
- * Скрывает прелоадер после готовности DOM и шрифтов,
- * не дожидаясь загрузки всех скриншотов работ.
- */
-function initLoader() {
-  const loader = document.querySelector('.loader-wrap');
-  if (!loader) return;
-
-  let hidden = false;
-
-  const hideLoader = () => {
-    if (hidden) return;
-    hidden = true;
-    loader.setAttribute('aria-hidden', 'true');
-
-    if (prefersReducedMotion) {
-      loader.style.opacity = '0';
-      loader.style.zIndex = '-1';
-      loader.style.pointerEvents = 'none';
-      return;
-    }
-
-    gsap.to(loader, {
-      opacity: 0,
-      duration: 0.5,
-      onComplete: () => {
-        loader.style.zIndex = '-1';
-        loader.style.pointerEvents = 'none';
-      },
-    });
-  };
-
-  onReady(() => {
-    const fontsReady = document.fonts?.ready ?? Promise.resolve();
-    Promise.race([
-      fontsReady,
-      new Promise((resolve) => setTimeout(resolve, 1500)),
-    ]).then(hideLoader);
-  });
-
-  setTimeout(hideLoader, 1500);
 }
 
 function escapeHtml(value) {
@@ -99,83 +46,592 @@ function descriptionToHtml(text) {
     .join('');
 }
 
-/**
- * Показывает элементы с классом .wow при появлении во вьюпорте.
- */
-function initReveal() {
-  const nodes = document.querySelectorAll('.wow');
-  if (!nodes.length) return;
+function initLoader() {
+  const loader = document.querySelector('.loader-wrap');
+  if (!loader) return;
+  let hidden = false;
+
+  const hide = () => {
+    if (hidden) return;
+    hidden = true;
+    loader.setAttribute('aria-hidden', 'true');
+    if (prefersReducedMotion) {
+      loader.style.display = 'none';
+      return;
+    }
+    gsap.to(loader, {
+      opacity: 0,
+      duration: 0.45,
+      onComplete: () => {
+        loader.style.display = 'none';
+      },
+    });
+  };
+
+  onReady(() => {
+    const fontsReady = document.fonts?.ready ?? Promise.resolve();
+    Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1200))]).then(hide);
+  });
+  setTimeout(hide, 1600);
+}
+
+function initHeader() {
+  const onScroll = () => document.body.classList.toggle('scrolled', window.scrollY > 60);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  const offcanvas = document.querySelector('#offcanvas');
+  if (!offcanvas) return;
+  const instance = Offcanvas.getOrCreateInstance(offcanvas);
+  document.querySelectorAll('.nav-link').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (offcanvas.classList.contains('show')) instance.hide();
+    });
+  });
+}
+
+/** Подсветка активного пункта меню при скролле (с учётом GSAP pin) */
+function initNavSpy() {
+  const links = gsap.utils.toArray('#navbar .nav-link[href^="#"]');
+  if (!links.length) return;
+
+  const sections = links
+    .map((link) => {
+      const href = link.getAttribute('href') || '';
+      const id = href.slice(1);
+      const el = document.getElementById(id);
+      return el ? { id, el, link } : null;
+    })
+    .filter(Boolean);
+
+  let currentId = null;
+
+  const setActive = (id) => {
+    if (currentId === id) return;
+    currentId = id;
+    sections.forEach(({ id: sectionId, link }) => {
+      const match = Boolean(id) && sectionId === id;
+      link.classList.toggle('active', match);
+      if (match) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  };
+
+  const sync = () => {
+    const hero = document.querySelector('#hero');
+    if (hero) {
+      const heroBottom = hero.getBoundingClientRect().bottom;
+      if (heroBottom > window.innerHeight * 0.55) {
+        setActive(null);
+        return;
+      }
+    }
+
+    const marker = window.innerHeight * 0.35;
+    let activeId = null;
+
+    sections.forEach(({ id, el }) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= marker && rect.bottom > marker) {
+        activeId = id;
+      }
+    });
+
+    setActive(activeId);
+  };
+
+  ScrollTrigger.create({
+    start: 0,
+    end: 'max',
+    onUpdate: sync,
+    onRefresh: sync,
+  });
+
+  sync();
+}
+
+/** Hero: pin + aperture clip-path open + media counter-zoom */
+function initHeroTransition() {
+  const hero = document.querySelector('#hero');
+  const aperture = document.querySelector('#hero-aperture');
+  const media = document.querySelector('#hero-media');
+  if (!hero || !aperture || !media) return;
 
   if (prefersReducedMotion) {
-    nodes.forEach((el) => el.classList.add('is-visible'));
+    gsap.set(aperture, { clipPath: 'inset(0% 0%)' });
+    gsap.set(media, { scale: 1 });
     return;
   }
 
-  const observer = new IntersectionObserver(
-    (entries, obs) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const delay = entry.target.dataset.wowDelay;
-        if (delay) entry.target.style.animationDelay = delay;
-        entry.target.classList.add('is-visible');
-        obs.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.15, rootMargin: '0px 0px -8% 0px' },
-  );
+  // На мобильном (портрет) 16:9 картинка почти не двигается — усиливаем эффект
+  const isMobile = window.matchMedia('(max-width: 767.98px)').matches;
+  const scaleFrom = 1.25;
+  const startClip = isMobile ? 'inset(30% 14%)' : 'inset(38% 32%)';
 
-  nodes.forEach((el) => observer.observe(el));
+  gsap
+    .timeline({
+      scrollTrigger: {
+        trigger: hero,
+        start: 'top top',
+        end: '+=140%',
+        scrub: 0.65,
+        pin: true,
+        anticipatePin: 1,
+      },
+    })
+    .fromTo(
+      aperture,
+      { clipPath: startClip },
+      { clipPath: 'inset(0% 0%)', ease: 'none' },
+      0,
+    )
+    .fromTo(media, { scale: scaleFrom }, { scale: 1, ease: 'none' }, 0)
+    .to('.hero__hint', { opacity: 0, ease: 'none' }, 0);
 }
 
-function renderWorks() {
-  const worksWrap = document.querySelector('#works-wrap');
-  if (!worksWrap) return;
+/**
+ * Заголовок chapter «перелетает» в заголовок body.
+ *
+ * Состояние НЕ хранится: на каждый кадр скролла всё считается из положения body
+ * (getBoundingClientRect). Поэтому pin (works), refresh и прыжки по якорю
+ * не могут оставить заголовок «залипшим» в скрытом состоянии.
+ *
+ * Возвращает update(force) либо null, если в секции нет заголовков для handoff.
+ */
+function createTitleHandoff(merge, inner, body) {
+  const bodyHeading = merge.querySelector('[data-merge-heading]');
+  const chapterTitle = inner.querySelector('.lab-title');
+  const bodyTitle = bodyHeading?.querySelector('.lab-title');
+  if (!bodyHeading || !chapterTitle || !bodyTitle) return null;
 
-  worksWrap.innerHTML = worksData
-    .map(({ id, title, href = '', images }) => {
-      const cover = images[0] || '';
-      return `
-        <div class="col-sm-6 col-lg-4 wow zoomIn">
-          <a class="work direction-reveal__card" href="${escapeAttr(href || '#')}"
-            data-work-id="${escapeAttr(id)}">
-            <img class="work__img direction-reveal__img" src="${escapeAttr(cover)}" alt="${escapeAttr(title)}" loading="lazy" decoding="async">
-            <div class="work__cover direction-reveal__overlay direction-reveal__anim--enter">
-              <h4 class="work__cover-name direction-reveal__title">${escapeHtml(title)}</h4>
-            </div>
-          </a>
-        </div>`;
-    })
-    .join('');
+  // Kicker/lead не переносятся: в chapter они просто гаснут, в body их нет
+  const chapterMeta = [...inner.querySelectorAll('.lab-kicker, .lab-lead')];
+
+  const fly = document.createElement('p');
+  fly.className = 'lab-title section-merge__title-fly';
+  fly.textContent = chapterTitle.textContent;
+  fly.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(fly);
+  gsap.set(fly, { xPercent: -50, yPercent: -50, left: 0, top: 0, autoAlpha: 0 });
+
+  const clamp01 = gsap.utils.clamp(0, 1);
+  let lastP = -1;
+
+  return (force = false) => {
+    const vh = window.innerHeight || 1;
+    // Окно перелёта: верх body идёт от 72% до 20% высоты экрана
+    const p = clamp01(gsap.utils.mapRange(vh * 0.72, vh * 0.2, 0, 1, body.getBoundingClientRect().top));
+
+    // Вне окна состояние статично — пересчитывать каждый кадр не нужно
+    if (!force && p === lastP && (p === 0 || p === 1)) return;
+    lastP = p;
+
+    if (p <= 0) {
+      gsap.set(fly, { autoAlpha: 0 });
+      gsap.set(chapterTitle, { autoAlpha: 1 });
+      gsap.set(chapterMeta, { autoAlpha: 1 });
+      gsap.set(bodyTitle, { autoAlpha: 0 });
+      return;
+    }
+
+    if (p >= 1) {
+      gsap.set(fly, { autoAlpha: 0 });
+      gsap.set(chapterTitle, { autoAlpha: 0 });
+      gsap.set(chapterMeta, { autoAlpha: 0 });
+      gsap.set(bodyTitle, { autoAlpha: 1 });
+      return;
+    }
+
+    // Прозрачность не влияет на layout — chapterTitle можно мерить и скрытым
+    const from = chapterTitle.getBoundingClientRect();
+    const to = bodyTitle.getBoundingClientRect();
+    if (!from.width || !from.height) return;
+
+    const eased = gsap.parseEase('power2.inOut')(p);
+    const scale = gsap.utils.clamp(0.5, 1, (to.height || from.height * 0.7) / from.height);
+
+    gsap.set(chapterTitle, { autoAlpha: 0 });
+    gsap.set(chapterMeta, { autoAlpha: 1 - clamp01(p / 0.3) });
+    gsap.set(fly, {
+      autoAlpha: 1 - clamp01((p - 0.82) / 0.18),
+      left: gsap.utils.interpolate(from.left + from.width / 2, to.left + to.width / 2, eased),
+      top: gsap.utils.interpolate(from.top + from.height / 2, to.top + to.height / 2, eased),
+      width: from.width,
+      scale: gsap.utils.interpolate(1, scale, eased),
+      force3D: true,
+    });
+    gsap.set(bodyTitle, { autoAlpha: clamp01((p - 0.68) / 0.22) });
+  };
+}
+
+/**
+ * Merged chapters: scroll + pointer parallax by data-depth.
+ * Вызывается по группам секций в порядке их следования в DOM
+ * (триггеры с pin должны создаваться сверху вниз).
+ */
+function initMergedChapters(selector = '[data-merge]') {
+  const merges = gsap.utils.toArray(selector);
+  if (!merges.length || prefersReducedMotion) return;
+
+  const handoffs = [];
+
+  merges.forEach((merge) => {
+    const chapter = merge.querySelector('.section-merge__chapter');
+    const inner = merge.querySelector('.section-merge__chapter-inner');
+    const visual = merge.querySelector('.section-merge__visual');
+    const layers = gsap.utils.toArray(merge.querySelectorAll('[data-depth]'));
+    const body = merge.querySelector('.section-merge__body');
+    if (!chapter || !inner || !body) return;
+
+    const handoff = createTitleHandoff(merge, inner, body);
+    if (handoff) handoffs.push(handoff);
+
+    if (visual) {
+      gsap.fromTo(
+        visual,
+        { y: 0 },
+        {
+          y: -44,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: body,
+            start: 'top bottom',
+            end: 'top top',
+            scrub: true,
+          },
+        },
+      );
+    }
+
+    const state = layers.map((el) => ({
+      el,
+      depth: Number(el.getAttribute('data-depth')) || 0.2,
+      scrollY: 0,
+      pointerX: 0,
+      pointerY: 0,
+    }));
+
+    const renderLayers = () => {
+      state.forEach((item) => {
+        gsap.set(item.el, {
+          x: item.pointerX,
+          y: item.scrollY + item.pointerY,
+          force3D: true,
+        });
+      });
+    };
+
+    ScrollTrigger.create({
+      trigger: chapter,
+      start: 'top bottom',
+      end: 'bottom top',
+      scrub: true,
+      onUpdate: (self) => {
+        state.forEach((item) => {
+          item.scrollY = gsap.utils.mapRange(0, 1, item.depth * 90, -item.depth * 110, self.progress);
+        });
+        renderLayers();
+      },
+    });
+
+    const onMove = (event) => {
+      const rect = chapter.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+      const nx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+      const ny = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+      state.forEach((item) => {
+        item.pointerX = nx * item.depth * 58;
+        item.pointerY = ny * item.depth * 40;
+      });
+      renderLayers();
+    };
+
+    chapter.addEventListener('pointermove', onMove, { passive: true });
+    chapter.addEventListener(
+      'pointerleave',
+      () => {
+        gsap.to(state, {
+          pointerX: 0,
+          pointerY: 0,
+          duration: 0.55,
+          ease: 'power3.out',
+          onUpdate: renderLayers,
+        });
+      },
+      { passive: true },
+    );
+  });
+
+  if (!handoffs.length) return;
+
+  // Синхронно в scroll-событии: перелёт и body едут в одном кадре, без рассинхрона.
+  const runHandoffs = (force = false) => handoffs.forEach((update) => update(force));
+  window.addEventListener('scroll', () => runHandoffs(), { passive: true });
+  window.addEventListener('resize', () => runHandoffs(true));
+  // pin (works) меняет высоту страницы при refresh — пересчитываем без флагов
+  ScrollTrigger.addEventListener('refresh', () => runHandoffs(true));
+  runHandoffs(true);
+}
+
+/** About / skills content reveal on enter */
+function initSectionReveals() {
+  if (prefersReducedMotion) return;
+
+  gsap.utils.toArray('.about__copy p, .skills__item, .pet-project').forEach((el, i) => {
+    gsap.from(el, {
+      y: 36,
+      opacity: 0,
+      duration: 0.7,
+      delay: (i % 6) * 0.05,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 88%',
+        toggleActions: 'play none none reverse',
+      },
+    });
+  });
+}
+
+/** Process: pinned stack with clip-path wipe between levels */
+function initProcessPin() {
+  const pin = document.querySelector('#process-pin');
+  const levels = gsap.utils.toArray('.process__level');
+  if (!pin || levels.length < 2) return;
+
+  if (prefersReducedMotion) {
+    levels.forEach((level) => {
+      level.style.position = 'relative';
+      level.style.clipPath = 'none';
+      level.style.minHeight = '40vh';
+    });
+    return;
+  }
+
+  const isDesktop = window.matchMedia('(min-width: 992px)').matches;
+  const motion = isDesktop ? 1.55 : 1;
+
+  levels.forEach((level, i) => {
+    gsap.set(level, {
+      zIndex: i + 1,
+      clipPath: i === 0 ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)',
+    });
+  });
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: pin,
+      start: 'top top',
+      end: () => `+=${levels.length * 100}%`,
+      scrub: 0.7,
+      pin: true,
+      anticipatePin: 0,
+    },
+  });
+
+  levels.forEach((level, i) => {
+    if (i === 0) return;
+    tl.to(
+      level,
+      {
+        clipPath: 'inset(0% 0% 0% 0%)',
+        ease: 'none',
+        duration: 1,
+      },
+      i - 1,
+    );
+  });
+
+  const decorTl = gsap.timeline({
+    scrollTrigger: {
+      trigger: pin,
+      start: 'top top',
+      end: () => `+=${levels.length * 100}%`,
+      scrub: 0.7,
+    },
+  });
+
+  decorTl
+    .fromTo('.process__orb--a', { x: -104 * motion, y: 52 * motion }, { x: 78 * motion, y: -156 * motion, ease: 'none' }, 0)
+    .fromTo('.process__orb--b', { x: 52 * motion, y: -39 * motion }, { x: -117 * motion, y: 104 * motion, ease: 'none' }, 0)
+    .fromTo('.process__orb--c', { x: -26 * motion, y: 78 * motion }, { x: 65 * motion, y: -52 * motion, ease: 'none' }, 0)
+    .fromTo('.process__orb--d', { x: 30 * motion, y: -50 * motion }, { x: -70 * motion, y: 90 * motion, ease: 'none' }, 0)
+    .fromTo('.process__line--h', { scaleX: 0.35, x: -52 * motion }, { scaleX: 1.15, x: 52 * motion, ease: 'none' }, 0)
+    .fromTo('.process__line--h2', { scaleX: 0.3, x: 40 * motion }, { scaleX: 1.05, x: -55 * motion, ease: 'none' }, 0)
+    .fromTo('.process__line--v', { scaleY: 0.4, y: 39 * motion }, { scaleY: 1.1, y: -65 * motion, ease: 'none' }, 0)
+    .fromTo('.process__ring--a', { rotate: 0, scale: 0.85 }, { rotate: 182 * motion, scale: 1.2, ease: 'none' }, 0)
+    .fromTo('.process__ring--b', { rotate: 0, scale: 1.1 }, { rotate: -260 * motion, scale: 0.85, ease: 'none' }, 0)
+    .fromTo('.process__plus:not(.process__plus--b)', { rotate: 0, x: 26 * motion }, { rotate: 117 * motion, x: -39 * motion, ease: 'none' }, 0)
+    .fromTo('.process__plus--b', { rotate: 0, y: -20 * motion }, { rotate: -130 * motion, y: 45 * motion, ease: 'none' }, 0)
+    .fromTo('.process__dash--a', { x: -78 * motion, opacity: 0.25 }, { x: 104 * motion, opacity: 0.7, ease: 'none' }, 0)
+    .fromTo('.process__dash--b', { x: 65 * motion, opacity: 0.2 }, { x: -91 * motion, opacity: 0.65, ease: 'none' }, 0)
+    .fromTo('.process__dash--c', { x: -40 * motion, opacity: 0.2 }, { x: 85 * motion, opacity: 0.6, ease: 'none' }, 0)
+    .fromTo('.process__grid-dot--1', { y: 0 }, { y: -91 * motion, ease: 'none' }, 0)
+    .fromTo('.process__grid-dot--2', { y: 0 }, { y: 72 * motion, ease: 'none' }, 0)
+    .fromTo('.process__grid-dot--3', { x: 0 }, { x: 59 * motion, ease: 'none' }, 0)
+    .fromTo('.process__grid-dot--4', { x: 0 }, { x: -72 * motion, ease: 'none' }, 0)
+    .fromTo('.process__grid-dot--5', { y: 0, x: 0 }, { y: -60 * motion, x: 40 * motion, ease: 'none' }, 0);
+}
+
+/** Сколько работ показывать сразу (в порядке works-data.js); остальные — по кнопке «Показать все» */
+const INITIAL_WORKS_COUNT = 8;
+
+/** Горизонтальный твин ленты работ (нужен, чтобы после «Показать все» не было дёрганья) */
+let worksTween = null;
+
+function workCardHtml({ id, title, href = '', images }, index) {
+  const cover = images[0] || '';
+  return `
+        <a class="work-card" href="${escapeAttr(href || '#')}" data-work-id="${escapeAttr(id)}">
+          <div class="work-card__media">
+            <img class="work-card__img" src="${escapeAttr(cover)}" alt="${escapeAttr(title)}" loading="lazy" decoding="async">
+          </div>
+          <div class="work-card__meta">
+            <h3 class="work-card__title">${escapeHtml(title)}</h3>
+            <span class="work-card__tag">КАДР ${String(index + 1).padStart(2, '0')}</span>
+          </div>
+        </a>`;
+}
+
+/** Works: pin + horizontal scrub track */
+function renderWorks() {
+  const wrap = document.querySelector('#works-wrap');
+  if (!wrap) return;
+
+  // Порядок строго как в works-data.js: первые N сразу, остальные — по кнопке
+  const featured = worksData.slice(0, INITIAL_WORKS_COUNT);
+  const rest = worksData.slice(INITIAL_WORKS_COUNT);
+
+  wrap.innerHTML = featured.map((work, i) => workCardHtml(work, i)).join('');
+  if (!rest.length) return;
+
+  const more = document.createElement('button');
+  more.type = 'button';
+  more.className = 'work-more';
+  more.innerHTML = `
+    <span class="work-more__title">Показать все работы</span>
+    <span class="work-more__count">ещё ${rest.length}</span>`;
+  wrap.appendChild(more);
+
+  let expanded = false;
+
+  const expand = () => {
+    more.remove();
+    wrap.insertAdjacentHTML(
+      'beforeend',
+      rest.map((work, i) => workCardHtml(work, featured.length + i)).join(''),
+    );
+    const added = [...wrap.querySelectorAll('.work-card')].slice(featured.length);
+    if (!prefersReducedMotion) gsap.set(added, { opacity: 0 });
+
+    // Лента стала длиннее: пересчитываем конец pin (позиция скролла сохраняется 1:1 с x).
+    // Пока карточки невидимы, перестройка pin не заметна.
+    ScrollTrigger.refresh();
+
+    // Scrub-твин после refresh ещё может держать старый progress и «доезжать» до него —
+    // отсюда дёргание. Ставим актуальный progress сразу и подменяем цель scrub-твина.
+    // Твин НЕ убиваем: ScrollTrigger переиспользует его при следующем скролле.
+    const st = worksTween?.scrollTrigger;
+    if (st && worksTween) {
+      const p = st.progress;
+      const scrubTween = st.getTween?.();
+      if (scrubTween) {
+        scrubTween.vars.totalProgress = p;
+        scrubTween.invalidate().progress(1);
+      }
+      worksTween.progress(p);
+    }
+
+    if (!prefersReducedMotion) {
+      // Только opacity: transform на карточках не трогаем, чтобы лента не «ехала»
+      gsap.to(added, {
+        opacity: 1,
+        duration: 0.7,
+        stagger: 0.06,
+        ease: 'power1.out',
+        clearProps: 'opacity',
+      });
+    }
+  };
+
+  more.addEventListener('click', () => {
+    if (expanded) return;
+    expanded = true;
+    if (prefersReducedMotion) {
+      expand();
+      return;
+    }
+    // Сначала плавно гасим кнопку, потом перестраиваем ленту
+    gsap.to(more, { opacity: 0, duration: 0.25, ease: 'power1.out', onComplete: expand });
+  });
+}
+
+function alignWorksTrackWithTitle() {
+  const intro = document.querySelector('.works__intro');
+  const track = document.querySelector('#works-wrap');
+  if (!intro || !track) return;
+
+  const left = Math.round(intro.getBoundingClientRect().left);
+  track.style.setProperty('--works-pad-left', `${Math.max(0, left)}px`);
+}
+
+function initWorksHorizontal() {
+  const pin = document.querySelector('#works-pin');
+  const track = document.querySelector('#works-wrap');
+  if (!pin || !track) return;
+
+  alignWorksTrackWithTitle();
+  window.addEventListener('resize', alignWorksTrackWithTitle);
+
+  if (prefersReducedMotion) return;
+
+  const getScroll = () => Math.max(0, track.scrollWidth - window.innerWidth + 64);
+
+  worksTween = gsap.to(track, {
+    x: () => -getScroll(),
+    ease: 'none',
+    scrollTrigger: {
+      trigger: pin,
+      // После перелёта заголовка: не перехватывать скролл раньше времени
+      start: 'top top',
+      end: () => `+=${getScroll()}`,
+      scrub: 0.6,
+      pin: true,
+      anticipatePin: 0,
+      invalidateOnRefresh: true,
+      onRefresh: alignWorksTrackWithTitle,
+    },
+  });
 }
 
 function renderPetProjects() {
   const wrap = document.querySelector('#pet-projects-wrap');
   if (!wrap) return;
 
-  wrap.innerHTML = petProjectsData
-    .map(({ title, description, image, href, repo, technologies }, index) => {
-      const techItems = (technologies || [])
+  wrap.innerHTML = [...petProjectsData]
+    .reverse()
+    .map(({ title, description, image, href, repo, technologies }) => {
+      const tech = (technologies || [])
         .map((name) => `<li class="pet-project__tech-item">${escapeHtml(name)}</li>`)
         .join('');
-      const wowDelay = `${0.2 + index * 0.2}s`;
-      const img = `<img class="pet-project__img" src="${escapeAttr(image)}" alt="${escapeAttr(title)}" loading="lazy" decoding="async" width="800" height="450">`;
+      const img = `<img class="pet-project__img" src="${escapeAttr(image)}" alt="${escapeAttr(title)}" loading="lazy" width="800" height="594">`;
       const thumb = href
         ? `<a class="pet-project__thumb" href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">${img}</a>`
         : `<div class="pet-project__thumb">${img}</div>`;
-      const projectLink = href
-        ? `<a class="link pet-project__link" href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">Открыть проект</a>`
+      const open = href
+        ? `<a class="link pet-project__link" href="${escapeAttr(href)}" target="_blank" rel="noopener noreferrer">Открыть</a>`
         : '';
 
       return `
-        <div class="col-lg-4 col-md-6 wow fadeInUp" data-wow-delay="${wowDelay}">
+        <div class="col-lg-4 col-md-6">
           <article class="pet-project">
             ${thumb}
             <div class="pet-project__body">
               <h3 class="pet-project__title">${escapeHtml(title)}</h3>
               <p class="pet-project__desc">${escapeHtml(description)}</p>
-              <ul class="pet-project__tech">${techItems}</ul>
+              <ul class="pet-project__tech">${tech}</ul>
               <div class="pet-project__links">
-                ${projectLink}
+                ${open}
                 <a class="link pet-project__link" href="${escapeAttr(repo)}" target="_blank" rel="noopener noreferrer">Код</a>
               </div>
             </div>
@@ -185,69 +641,18 @@ function renderPetProjects() {
     .join('');
 }
 
-function revealWorksWowItems(container) {
-  container.querySelectorAll('.wow:not(.is-visible)').forEach((el) => {
-    el.classList.add('is-visible');
-  });
-}
-
-function updateWorksVisibility() {
-  const worksWrap = document.querySelector('#works-wrap');
-  const showMoreBtn = document.querySelector('#works-show-more');
-  if (!worksWrap || !showMoreBtn) return;
-
-  const items = worksWrap.querySelectorAll(':scope > .col-sm-6');
-  const expanded = worksWrap.classList.contains('works-wrap--expanded');
-  const limit = getWorksVisibleLimit();
-  const hasMore = worksData.length > limit;
-
-  items.forEach((item, index) => {
-    item.classList.toggle('works-wrap__item--hidden', !expanded && index >= limit);
-  });
-
-  showMoreBtn.hidden = expanded || !hasMore;
-  showMoreBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-}
-
-function initWorksShowMore() {
-  const worksWrap = document.querySelector('#works-wrap');
-  const showMoreBtn = document.querySelector('#works-show-more');
-  if (!worksWrap || !showMoreBtn) return;
-
-  showMoreBtn.addEventListener('click', () => {
-    worksWrap.classList.add('works-wrap--expanded');
-    updateWorksVisibility();
-    revealWorksWowItems(worksWrap);
-  });
-
-  let resizeTimer;
-  window.addEventListener('resize', () => {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => {
-      if (!worksWrap.classList.contains('works-wrap--expanded')) {
-        updateWorksVisibility();
-      }
-    }, 150);
-  });
-
-  updateWorksVisibility();
-}
-
-/**
- * Один экземпляр модалки и слайдера: слайды обновляются при каждом открытии.
- */
 function initWorksModal() {
-  const worksWrap = document.querySelector('#works-wrap');
+  const wrap = document.querySelector('#works-wrap');
   const projectImgs = document.querySelector('#project-imgs');
+  const modalEl = document.querySelector('#myModal');
   const modalTitle = document.querySelector('#modalLabel');
   const projectDesc = document.querySelector('#project-description');
   const projectLink = document.querySelector('#project-link');
-  const modalEl = document.querySelector('#myModal');
+  if (!wrap || !projectImgs || !modalEl) return;
 
-  if (!worksWrap || !projectImgs || !modalEl) return;
-
-  const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+  const modal = Modal.getOrCreateInstance(modalEl);
   const swiper = new Swiper(projectImgs, {
+    modules: [Navigation, Manipulation],
     observer: true,
     observeParents: true,
     navigation: {
@@ -256,16 +661,13 @@ function initWorksModal() {
     },
   });
 
-  modalEl.addEventListener('shown.bs.modal', () => {
-    swiper.update();
-  });
+  modalEl.addEventListener('shown.bs.modal', () => swiper.update());
 
-  worksWrap.addEventListener('click', (e) => {
-    const item = e.target.closest('.work');
-    if (!item) return;
+  wrap.addEventListener('click', (e) => {
+    const card = e.target.closest('.work-card');
+    if (!card) return;
     e.preventDefault();
-
-    const work = worksById.get(item.dataset.workId);
+    const work = worksById.get(card.dataset.workId);
     if (!work) return;
 
     const images = (work.images || []).filter(Boolean);
@@ -273,233 +675,45 @@ function initWorksModal() {
     swiper.appendSlide(
       images.map(
         (src) =>
-          `<div class="swiper-slide"><img src="${escapeAttr(src)}" alt="${escapeAttr(work.title)}" loading="lazy" decoding="async"></div>`,
+          `<div class="swiper-slide"><img src="${escapeAttr(src)}" alt="${escapeAttr(work.title)}" loading="lazy"></div>`,
       ),
     );
     swiper.slideTo(0, 0);
     swiper.update();
 
-    if (projectDesc) projectDesc.innerHTML = descriptionToHtml(work.description || '');
     if (modalTitle) modalTitle.textContent = work.title;
-
+    if (projectDesc) projectDesc.innerHTML = descriptionToHtml(work.description || '');
     if (projectLink) {
       if (work.href) {
         projectLink.hidden = false;
         projectLink.textContent = work.href;
         projectLink.setAttribute('href', work.href);
-        projectLink.setAttribute('target', '_blank');
-        projectLink.setAttribute('rel', 'noopener noreferrer');
       } else {
         projectLink.hidden = true;
-        projectLink.textContent = '';
         projectLink.removeAttribute('href');
       }
     }
-
     modal.show();
   });
 }
 
-function initToolsSwiper() {
-  const toolsEl = document.querySelector('#tools');
-  if (!toolsEl) return;
-
-  new Swiper(toolsEl, {
-    slidesPerView: 1,
-    loop: true,
-    speed: 1000,
-    autoplay: prefersReducedMotion ? false : { delay: 3000, disableOnInteraction: false },
-    breakpoints: {
-      320: {
-        slidesPerView: 2,
-      },
-      768: {
-        slidesPerView: 3,
-        spaceBetween: 30,
-      },
-      1070: {
-        slidesPerView: 4,
-        spaceBetween: 60,
-      },
-    },
-  });
-}
-
-function initOffcanvasNav() {
-  const offcanvas = document.querySelector('#offcanvas');
-  if (!offcanvas) return;
-
-  const bsOffcanvas = bootstrap.Offcanvas.getOrCreateInstance(offcanvas);
-
-  document.querySelectorAll('.nav-link').forEach((link) => {
-    link.addEventListener('click', () => {
-      if (offcanvas.classList.contains('show')) bsOffcanvas.hide();
-    });
-  });
-}
-
-function initHeaderScroll() {
-  const body = document.body;
-  const onScroll = () => {
-    body.classList.toggle('scrolled', window.scrollY > 100);
-  };
-
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-}
-
-/**
- * Lordicon крутятся по loop+delay, пока карточка в зоне видимости.
- * Вне вьюпорта — пауза. Hover не используется.
- */
-function initLordicons() {
-  const icons = document.querySelectorAll('lord-icon');
-  if (!icons.length) return;
-
-  const getPlayer = (icon) => icon.playerInstance || icon.player;
-
-  const setPlaying = (icon, playing) => {
-    if (prefersReducedMotion || !playing) {
-      getPlayer(icon)?.pause?.();
-      icon.setAttribute('trigger', 'in');
-      return;
-    }
-
-    icon.setAttribute('trigger', 'loop');
-    getPlayer(icon)?.playFromBeginning?.() ?? getPlayer(icon)?.play?.();
-  };
-
-  if (prefersReducedMotion) {
-    icons.forEach((icon) => setPlaying(icon, false));
-    return;
-  }
-
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => setPlaying(entry.target, entry.isIntersecting));
-    },
-    { threshold: 0.2 },
-  );
-
-  icons.forEach((icon) => {
-    setPlaying(icon, false);
-    observer.observe(icon);
-  });
-}
-
-async function initCodingAnimation() {
-  const container = document.querySelector('.coding-anim[data-svg-src]');
-  if (!container) return;
-
-  try {
-    const response = await fetch(container.dataset.svgSrc);
-    if (!response.ok) throw new Error(`SVG load failed: ${response.status}`);
-    container.innerHTML = await response.text();
-  } catch (error) {
-    console.error(error);
-    return;
-  }
-
-  if (prefersReducedMotion) {
-    gsap.set(
-      '#app__content__top, #app__content__mid, #app__content__bot, #idea, #hand-coding, #app, #desk__shadow, #laptop, #laptop__shadow, #notebook, #notebook__shadow, .coding-anim__button, #coffee, #coffee__shadow, #man, #armchair, #app__content__left, #app__content__right',
-      { clearProps: 'all', opacity: 1, x: 0, y: 0, scale: 1 },
-    );
-    return;
-  }
-
-  const appContentTl = gsap.timeline({
-    repeat: -1,
-    paused: true,
-  });
-
-  appContentTl.to('#app__content__top, #app__content__mid, #app__content__bot', { x: 0, opacity: 0 });
-  appContentTl.fromTo('#app__content__top', { x: -10, opacity: 0, duration: 1 }, { x: 0, opacity: 1 });
-  appContentTl.fromTo('#app__content__mid', { x: -10, opacity: 0, duration: 1 }, { x: 0, opacity: 1 }, '<0.5');
-  appContentTl.fromTo('#app__content__bot', { x: -10, opacity: 0, duration: 1 }, { x: 0, opacity: 1 }, '<0.75');
-  appContentTl.to('#app__content__top, #app__content__mid, #app__content__bot', { x: 0, opacity: 0, duration: 0.5 }, '<7');
-
-  const buttonsTl = gsap.timeline({
-    repeat: -1,
-    yoyo: true,
-    delay: 7,
-    paused: true,
-  });
-  buttonsTl.fromTo('.coding-anim__button', { y: 0, duration: 2.5 }, { y: -10, duration: 2.5 });
-
-  const ideaTl = gsap.timeline({
-    repeat: -1,
-    paused: true,
-  });
-  ideaTl.to('#idea', { opacity: 0, duration: 0.5 });
-  ideaTl.fromTo('#idea', { scale: 0, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, transformOrigin: '50% 50%', ease: 'back.out(1.7)' }, '+=5');
-  ideaTl.to('#idea', { opacity: 0, duration: 1 }, '+=15');
-
-  function restartLoops() {
-    appContentTl.restart(true, false);
-    buttonsTl.restart(true, false);
-    ideaTl.restart(true, false);
-  }
-
-  const mainTl = gsap.timeline({
-    scrollTrigger: {
-      trigger: '#about',
-      start: '20% 75%',
-      toggleActions: 'play none none none',
-      once: true,
-    },
-    onComplete: restartLoops,
-  });
-  mainTl.to('#app__content__top, #app__content__mid, #app__content__bot', { x: 0, opacity: 0 });
-  mainTl.to('#idea', { opacity: 0 });
-  mainTl.from('#hand-coding', { y: -100, opacity: 0, duration: 1.2 });
-  mainTl.to('#app', { x: -13, y: -54, opacity: 0, duration: 0 }, '<-1.2');
-  mainTl.from('#desk__shadow', { scale: 1.2, opacity: 0, transformOrigin: '50% 50%', duration: 0.6 }, '-=0.5');
-  mainTl.from('#laptop', { y: -50, duration: 1.2 }, '-=1.2');
-  mainTl.from('#laptop__shadow', { scale: 1.1, opacity: 0, transformOrigin: '50% 50%', duration: 1 }, '<0.6');
-  mainTl.from('#notebook', { y: -50, opacity: 0, duration: 1 }, '<-=1');
-  mainTl.from('#notebook__shadow', { scale: 1.2, opacity: 0, transformOrigin: '50% 50%', duration: 1 }, '>-=0.6');
-  mainTl.fromTo('#app', { x: -13, y: -54, opacity: 0, duration: 1.2 }, { x: -10, y: -4, opacity: 1, duration: 1.2 }, '<');
-  mainTl.fromTo('#app', { x: -10, y: -4, duration: 1.2 }, { x: 0, y: 0, duration: 1.2 }, '<1.2');
-  mainTl.from('.coding-anim__button', { y: -70, opacity: 0, duration: 1.2, stagger: -0.1 }, '<-=1.5');
-  mainTl.from('#coffee', { y: -70, opacity: 0, duration: 1.2 }, '<1');
-  mainTl.from('#coffee__shadow', { scale: 1.2, opacity: 0, transformOrigin: '50% 50%', duration: 0.6 }, '<0.8');
-  mainTl.from('#man, #armchair', { x: 40, opacity: 0, duration: 1 }, '<-0.8');
-  mainTl.from('#app__content__left, #app__content__right', { x: -10, opacity: 0, duration: 1 }, '+=0.3');
-}
-
 initLoader();
+initHeader();
 renderWorks();
 renderPetProjects();
-initWorksShowMore();
-initReveal();
-initHeaderScroll();
 initWorksModal();
-initToolsSwiper();
-initOffcanvasNav();
-initCodingAnimation();
-
-if (!prefersReducedMotion) {
-  DirectionReveal({
-    selector: '.direction-reveal--demo-slide',
-    animationName: 'slide',
-  });
-}
 
 onReady(() => {
-  let started = false;
-  const startLordicons = () => {
-    if (started) return;
-    started = true;
-    initLordicons();
-  };
-  if (customElements.get('lord-icon')) {
-    startLordicons();
-    return;
-  }
-  const timeout = setTimeout(startLordicons, 2000);
-  customElements.whenDefined('lord-icon').then(() => {
-    clearTimeout(timeout);
-    startLordicons();
-  });
+  // Порядок = порядок секций в DOM: hero → works → pet-projects → about → skills → process
+  initHeroTransition();
+  initMergedChapters('#works [data-merge]');
+  initWorksHorizontal();
+  initMergedChapters('#about [data-merge], #skills [data-merge]');
+  initSectionReveals();
+  initProcessPin();
+  initNavSpy();
+  ScrollTrigger.refresh();
+  alignWorksTrackWithTitle();
 });
+
+window.addEventListener('load', () => ScrollTrigger.refresh());
