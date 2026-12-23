@@ -34,7 +34,7 @@ export const petProjectsData = [
     id: 'patents',
     title: 'Напоминания по патентам',
     description:
-      'Следит за патентами на работу иностранных сотрудников: своевременная оплата и обязательные уведомления. Google Таблица, ежедневные проверки, напоминания в Telegram, команды бота и автозаполнение сроков — на Google Apps Script, без отдельного сервера.',
+      'Telegram-бот снимает с кадровиков ручной контроль патентов иностранных сотрудников: ежедневно проверяет сроки в Google Таблице и напоминает об оплате и уведомлениях. Работает на Google Apps Script, без отдельного сервера.',
     image: './img/pet-projects/patents.webp',
     repo: 'https://github.com/ars000/patents_bot',
     technologies: ['Google Apps Script', 'Telegram Bot API', 'JavaScript', 'Node.js'],
@@ -43,7 +43,7 @@ export const petProjectsData = [
     id: 'docs',
     title: 'Генератор кадровых документов',
     description:
-      'Десктоп для Windows, генератор кадровых документов: Excel/CSV сотрудников из выгрузки 1С:ЗУП + реквизиты работодателя → пакет согласий на ПДн и трудовых договоров в Word. Всё на машине пользователя, без отправки персональных данных в сеть. Готовый .exe на PyInstaller.',
+      'Windows-программа превращает выгрузку сотрудников из 1С:ЗУП (Excel/CSV) в пакет согласий на ПДн и трудовых договоров в Word. Данные остаются на компьютере пользователя. Готовый .exe.',
     image: './img/pet-projects/docs.webp',
     repo: 'https://github.com/ars000/personnel-docs-generator',
     technologies: ['Python', 'Tkinter', 'python-docx', 'openpyxl', 'PyInstaller'],

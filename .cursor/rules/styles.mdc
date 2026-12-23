@@ -1,0 +1,32 @@
+---
+description: Правила написания SCSS — mobile first, цвета только через переменные, акцент #fda30d
+globs: static/scss/**, static/index.html
+alwaysApply: false
+---
+
+# Стили (SCSS)
+
+## Mobile first
+- Базовые стили пишутся для мобильных, затем расширяются через `@media (min-width: …)`.
+- **Не использовать** `max-width` в медиазапросах (исключение: `prefers-reduced-motion` и подобные).
+- Брейкпоинты Bootstrap: `576px`, `768px`, `992px`, `1200px`, `1400px`.
+- На десктопе переопределяй только то, что отличается от мобильной версии.
+- Если Bootstrap на `lg+` сбрасывает компонент (например, `.offcanvas`), в `min-width: 992px` явно возвращай его стандартные значения.
+
+## Цвета — только переменные
+- Никаких «сырых» `#hex` и `rgb()/rgba()` в `_main.scss`. Все цвета живут в `_variables.scss`.
+- Сплошной цвет: `var(--color-*)`. Новый цвет сначала добавь в `:root` в `_variables.scss`.
+- Полупрозрачный цвет: `rgb-a(name, alpha)` (функция в `_variables.scss`), использует каналы `--rgb-name`.
+  Пример: `border: 1px solid rgb-a(lime, 0.35);`
+- Внутри custom properties Sass-функцию оборачивать в интерполяцию: `--x: #{rgb-a(white, 0.1)};`
+- Новый полупрозрачный цвет: добавь `--rgb-name: r, g, b;` в `_variables.scss`.
+- Исключения: `transparent`, `currentColor`, `#000` в `mask-image` (там важна только альфа).
+
+## Акцентный цвет
+- Основной акцент — `#fda30d` (цвет логотипа `img/logo.svg`): `--color-saffron`, каналы `--rgb-saffron: 253, 163, 13`.
+- Оттенки для состояний: `--color-saffron-light` (hover), `--color-saffron-dark` (active).
+- Где переменные недоступны (инлайн-стили лоадера в `index.html`, `mask-icon`, SVG-файлы), пиши `#fda30d` напрямую. Других вариантов акцента (`#f0a202` и т. п.) быть не должно.
+- При смене акцента обновляй вместе: `--color-saffron`, `--rgb-saffron`, `--bs-primary-rgb`, light/dark, инлайн-цвета в `index.html`, `logo.svg` и это правило.
+
+## Побочные эффекты
+- `backdrop-filter`, `transform`, `filter` на предке делают его containing block для `position: fixed` потомков (ломает offcanvas/модалки) — не вешай их на `.header` ниже `lg`.

@@ -1,0 +1,56 @@
+/* Concept 3 — Лаборатория пикселя + scroll transitions */
+
+/* rgb-a(lime, 0.3) → rgba(var(--rgb-lime), 0.3) */
+@function rgb-a($name, $alpha) {
+  @return rgba(var(--rgb-#{$name}), #{$alpha});
+}
+
+:root {
+  --color-bg: #141416;
+  --color-surface: #1c1c20;
+  --color-text: #f4f1ea;
+  --color-muted: rgba(244, 241, 234, 0.62);
+  --color-saffron: #fda30d;
+  --color-coral: #ff6b4a;
+  --color-lime: #c8f542;
+  --color-ink: #0e0e10;
+
+  /* Дополнительные цвета */
+  --color-saffron-light: #ffb83d;
+  --color-saffron-dark: #e08e00;
+  --color-bg-2: #121214;
+  --color-bg-3: #101012;
+  --color-panel: #161618;
+  --color-deep: #0a0a0c;
+  --color-deep-blue: #0f1116;
+
+  /* RGB-каналы для полупрозрачных цветов: rgb-a(name, alpha) */
+  --rgb-text: 244, 241, 234;
+  --rgb-bg: 20, 20, 22;
+  --rgb-white: 255, 255, 255;
+  --rgb-black: 0, 0, 0;
+  --rgb-lime: 200, 245, 66;
+  --rgb-lime-2: 163, 230, 53;
+  --rgb-saffron: 253, 163, 13;
+  --rgb-coral: 255, 107, 74;
+  --rgb-ink: 14, 14, 16;
+  --rgb-deep: 10, 10, 12;
+  --rgb-panel-2: 18, 18, 20;
+  --rgb-bg-3: 16, 16, 18;
+
+  --font-display: 'Sora', sans-serif;
+  --font-body: 'Manrope', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --header-h: 68px;
+
+  --bs-primary: var(--color-saffron);
+  --bs-primary-rgb: 253, 163, 13;
+  --bs-font-sans-serif: var(--font-body);
+  --bs-body-bg: var(--color-bg);
+  --bs-body-color: var(--color-text);
+  --bs-link-color: var(--color-saffron);
+  --bs-link-hover-color: var(--color-coral);
+  --swiper-theme-color: var(--color-saffron);
+}

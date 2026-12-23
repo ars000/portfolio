@@ -3,39 +3,70 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description"
-    content="Верстальщик и frontend-разработчик: адаптивная вёрстка по Figma, Angular/React, БЭМ, Pixel Perfect. AI-assisted разработка (Cursor) с контролем качества. Портфолио — лендинги, SPA, пет-проекты.">
-  <title>Сайт портфолио Арсена Вадиева - Верстальщик / frontend-разработчик</title>
+    content="Арсен Вадиев — верстальщик с опытом более 10 лет: адаптивная вёрстка по Figma, интерфейсы SPA на React и Angular, БЭМ, Pixel Perfect. Также как AI-разработчик создаю приложения, Telegram-ботов и автоматизацию.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Арсен Вадиев — верстальщик, frontend-разработчик интерфейсов">
+  <meta property="og:description" content="10+ лет в вёрстке: лендинги, сайты и интерфейсы SPA на React и Angular. Pixel Perfect, адаптив, чистый код.">
+  <title>Арсен Вадиев — верстальщик, frontend-разработчик интерфейсов</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://cdn.lordicon.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;700&family=Sora:wght@600;700;800&display=swap"
+    rel="stylesheet">
 
-  <!-- Styles -->
-  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
     .loader-wrap {
       position: fixed;
       inset: 0;
-      z-index: 2000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background-color: #000;
+      z-index: 3000;
+      display: grid;
+      place-items: center;
+      background: #141416;
+      color: #fda30d;
+    }
+
+    .loader {
+      display: block;
+      width: clamp(180px, 42vw, 300px);
+      height: auto;
+      fill: currentColor;
+    }
+
+    /* px внутри SVG = единицы viewBox; запас в viewBox (-14…235) под ход скобок */
+    .loader__bracket {
+      animation: loader-breathe 1.1s ease-in-out infinite alternate;
+    }
+
+    .loader__bracket--r {
+      animation-name: loader-breathe-r;
+    }
+
+    @keyframes loader-breathe {
+      from { transform: translateX(0); }
+      to { transform: translateX(-12px); }
+    }
+
+    @keyframes loader-breathe-r {
+      from { transform: translateX(0); }
+      to { transform: translateX(12px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loader__bracket { animation: none; }
     }
   </style>
 
-  <!-- Favicon -->
   <link rel="apple-touch-icon" sizes="180x180" href="favicons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="favicons/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="favicons/favicon-16x16.png">
   <link rel="manifest" href="favicons/site.webmanifest">
-  <link rel="mask-icon" href="favicons/safari-pinned-tab.svg" color="#ffa104">
-  <meta name="msapplication-TileColor" content="#2b5797">
-  <meta name="theme-color" content="#ffffff">
-  
+  <link rel="mask-icon" href="favicons/safari-pinned-tab.svg" color="#fda30d">
+  <meta name="msapplication-TileColor" content="#141416">
+  <meta name="theme-color" content="#141416">
+
   <!-- Yandex.Metrika counter -->
   <script type="text/javascript">
     (function (m, e, t, r, i, k, a) {
@@ -63,361 +94,417 @@
 </head>
 
 <body>
-  <!-- Yandex.Metrika (noscript) -->
   <noscript>
     <div><img src="https://mc.yandex.ru/watch/114043154" style="position:absolute; left:-9999px;" alt="" /></div>
   </noscript>
 
   <a class="skip-link" href="#main">Перейти к содержимому</a>
 
-  <!-- Loader -->
   <div class="loader-wrap" role="status" aria-live="polite" aria-label="Загрузка">
-    <span class="loader"></span>
+    <svg class="loader" viewBox="-14 0 249 42" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+        <path class="loader__bracket" d="M.8 23.84v-1.68c0-.613.387-1.173 1.16-1.68l16-10.8a.916.916 0 0 1 .48-.12c.213 0 .4.08.56.24.16.16.24.36.24.6v6.48c0 .667-.427 1.253-1.28 1.76l-7 4.36 7 4.4c.267.16.453.28.56.36.133.08.28.253.44.52.187.24.28.52.28.84v6.48c0 .24-.08.44-.24.6a.768.768 0 0 1-.56.24.916.916 0 0 1-.48-.12l-16-10.8C1.187 25.013.8 24.453.8 23.84Z"/>
+        <path d="M32.61 9h8.68c.96 0 1.56.44 1.8 1.32l8.92 25.52c.027.08.04.213.04.4 0 .16-.093.333-.28.52-.16.16-.36.24-.6.24h-7.4c-.8 0-1.32-.333-1.56-1l-.96-2.64h-8.6L31.69 36c-.24.667-.76 1-1.56 1h-7.4a.956.956 0 0 1-.64-.24c-.16-.187-.24-.36-.24-.52 0-.187.013-.32.04-.4l8.92-25.52c.24-.88.84-1.32 1.8-1.32Zm2.08 16.56h4.52l-2.28-7.44-2.24 7.44ZM72.776 9h7.44c.24 0 .44.093.6.28.187.16.28.32.28.48 0 .16-.013.293-.04.4l-7.52 25.52c-.24.88-.84 1.32-1.8 1.32h-9.12c-.96 0-1.56-.44-1.8-1.32l-7.52-25.52a1.681 1.681 0 0 1-.04-.4c0-.16.08-.32.24-.48a.88.88 0 0 1 .64-.28h7.44c.96 0 1.56.44 1.8 1.32l3.8 14.88 3.8-14.88c.24-.88.84-1.32 1.8-1.32ZM83.08 31.04c0-3.6 2.92-5.907 8.76-6.92l4.24-.68c0-.8-.067-1.333-.2-1.6-.134-.293-.454-.44-.96-.44-.48 0-.96.213-1.44.64-.48.427-.934.64-1.36.64h-6.8c-.587 0-.88-.28-.88-.84 0-.587.2-1.2.6-1.84.426-.667 1.026-1.32 1.8-1.96.8-.64 1.906-1.173 3.32-1.6 1.44-.427 3.04-.64 4.8-.64 3.573 0 6.253.747 8.04 2.24 1.786 1.493 2.68 3.627 2.68 6.4v11.48c0 .293-.107.547-.32.76a1.04 1.04 0 0 1-.76.32h-7c-.294 0-.547-.107-.76-.32a1.038 1.038 0 0 1-.32-.76V34.8c-1.254 1.733-3.08 2.6-5.48 2.6-2.4 0-4.334-.6-5.8-1.8-1.44-1.227-2.16-2.747-2.16-4.56Zm10.52.44c1.733 0 2.6-1.04 2.6-3.12l-2.36.52c-1.174.267-1.76.76-1.76 1.48 0 .32.133.587.4.8.266.213.64.32 1.12.32Zm15.261-3.32V25c0-2.987.8-5.267 2.4-6.84 1.6-1.573 3.547-2.36 5.84-2.36 2.32 0 4.173.627 5.56 1.88v-8c0-.293.107-.547.32-.76.213-.213.467-.32.76-.32h7.4c.293 0 .547.107.76.32.213.213.32.467.32.76v26.24c0 .293-.107.547-.32.76-.213.213-.467.32-.76.32h-6.8c-.293 0-.547-.107-.76-.32a1.04 1.04 0 0 1-.32-.76v-1.2c-1.387 1.787-3.347 2.68-5.88 2.68s-4.587-.747-6.16-2.24c-1.573-1.52-2.36-3.853-2.36-7Zm13.8-.24v-2.96c-.08-1.333-.747-2-2-2-1.333 0-2 .773-2 2.32v2.64c0 1.547.667 2.32 2 2.32s2-.773 2-2.32ZM144.459 37h-7.16c-.294 0-.547-.107-.76-.32a1.036 1.036 0 0 1-.32-.76V17.28c0-.293.106-.547.32-.76.213-.213.466-.32.76-.32h7.16c.293 0 .546.107.76.32.213.213.32.467.32.76v18.64c0 .293-.107.547-.32.76a1.04 1.04 0 0 1-.76.32Zm.88-28.52v4.84c0 .293-.107.547-.32.76a1.04 1.04 0 0 1-.76.32h-6.76c-.294 0-.547-.107-.76-.32a1.036 1.036 0 0 1-.32-.76V8.48c0-.293.106-.547.32-.76.213-.213.466-.32.76-.32h6.76c.293 0 .546.107.76.32.213.213.32.467.32.76Zm25.32 20.48h-11.92v.2c0 1.627.52 2.44 1.56 2.44.293 0 .653-.213 1.08-.64.427-.427.893-.64 1.4-.64h7.56c.587 0 .88.293.88.88 0 1.307-.987 2.667-2.96 4.08-1.947 1.413-4.6 2.12-7.96 2.12-3.333 0-6.067-.867-8.2-2.6-2.107-1.76-3.16-4.173-3.16-7.24v-1.92c0-2.907 1.08-5.267 3.24-7.08 2.16-1.84 4.987-2.76 8.48-2.76 3.52 0 6.24 1.027 8.16 3.08 1.947 2.053 2.92 4.653 2.92 7.8v1.2c0 .293-.107.547-.32.76-.213.213-.467.32-.76.32Zm-8.72-5.16c0-1.6-.533-2.4-1.6-2.4-1.067 0-1.6.8-1.6 2.4v.16h3.2v-.16ZM189.165 37h-6.4c-.56 0-1-.333-1.32-1l-7.68-18.52a1.391 1.391 0 0 1-.04-.4c0-.187.093-.373.28-.56a.926.926 0 0 1 .68-.28h6.76c.64 0 1.08.32 1.32.96l3.2 9.28 3.2-9.32c.24-.64.68-.96 1.32-.96h6.76c.267 0 .493.093.68.28.187.187.28.373.28.56 0 .187-.013.32-.04.4L190.485 36c-.32.667-.76 1-1.32 1Z"/>
+        <path class="loader__bracket loader__bracket--r" d="M219.229 22.16v1.68c0 .613-.387 1.173-1.16 1.68l-16 10.8a1 1 0 0 1-.52.12c-.187 0-.36-.08-.52-.24a.814.814 0 0 1-.24-.6v-6.48c0-.32.08-.6.24-.84.187-.267.333-.44.44-.52l.6-.36 7-4.4-7-4.36c-.853-.507-1.28-1.093-1.28-1.76V10.4c0-.24.08-.44.24-.6.16-.16.333-.24.52-.24a1 1 0 0 1 .52.12l16 10.8c.773.507 1.16 1.067 1.16 1.68Z"/>
+    </svg>
   </div>
 
-  <!-- Header -->
   <header class="header fixed-top">
-    <nav id="navbar" class="navbar navbar-dark navbar-expand-lg container flex-wrap flex-lg-nowrap">
+    <nav id="navbar" class="navbar navbar-dark navbar-expand-lg container">
       <div class="container-fluid">
-        <a class="navbar-brand" href="./" aria-label="Арсен Вадиев — HTML верстальщик">
-          <img class="logo" src="img/logo.svg" alt="Арсен Вадиев — HTML верстальщик">
+        <a class="navbar-brand" href="./" aria-label="Арсен Вадиев — верстальщик">
+          <img class="logo" src="img/logo.svg" alt="Арсен Вадиев — верстальщик">
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvas"
-          aria-controls="offcanvas" aria-expanded="false" aria-label="Toggle navigation">
+          aria-label="Открыть меню">
           <span class="navbar-toggler-icon"></span>
         </button>
         <div class="offcanvas offcanvas-end text-bg-dark" id="offcanvas">
           <div class="offcanvas-header">
             <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="offcanvas"
-              aria-label="Close"></button>
+              aria-label="Закрыть"></button>
           </div>
-          <ul class="menu navbar-nav flex-row-lg ms-lg-auto">
-            <li class="nav-item"><a href="#about" class="nav-link">Обо мне</a></li>
-            <li class="nav-item"><a href="#skills" class="nav-link">Навыки</a></li>
-            <li class="nav-item"><a href="#process" class="nav-link">Процесс верстки</a></li>
-            <li class="nav-item"><a href="#works" class="nav-link">Работы</a></li>
-            <li class="nav-item"><a href="#pet-projects" class="nav-link">Пет-проекты</a></li>
+          <ul class="navbar-nav ms-lg-auto flex-row-lg">
+            <li class="nav-item"><a class="nav-link" href="#works">Работы</a></li>
+            <li class="nav-item"><a class="nav-link" href="#pet-projects">Пет-проекты</a></li>
+            <li class="nav-item"><a class="nav-link" href="#about">Обо мне</a></li>
+            <li class="nav-item"><a class="nav-link" href="#skills">Навыки</a></li>
+            <li class="nav-item"><a class="nav-link" href="#process">Процесс</a></li>
+            <li class="nav-item"><a class="nav-link" href="#contact">Контакт</a></li>
           </ul>
         </div>
       </div>
     </nav>
   </header>
-  <!-- Header -->
 
-  <!-- Content -->
-  <main id="main" class="main" data-bs-spy="scroll" data-bs-target="#navbar" data-bs-smooth-scroll="true" tabindex="-1">
-    <section id="hero" class="section hero mb-4">
-      <div class="container">
-        <h1 class="title wow fadeInUp">Арсен Вадиев<br> <span>Верстальщик / frontend-разработчик</span></h1>
-        <p class="subtitle wow fadeInUp" data-wow-delay="0.3s">Адаптивная вёрстка сайтов<br> и интерфейсов на React и Angular.</p>
-
-        <div class="buttons-wrap">
-          <a href="#works" class="btn btn-outline-primary btn-lg wow fadeInUp" data-wow-delay="0.6s">Посмотреть работы</a>
-          <a href="https://t.me/avadiev" class="btn btn-primary btn-lg wow fadeInUp gap-2" data-wow-delay="0.6s" target="_blank" rel="noopener noreferrer">
-            <i class="bi bi-telegram" aria-hidden="true"></i>
-            Связаться со мной
-          </a>
+  <main id="main" class="main" tabindex="-1">
+    <section id="hero" class="hero">
+      <div class="hero__stage">
+        <div class="hero__aperture" id="hero-aperture">
+          <picture>
+            <source media="(max-width: 767.98px)" srcset="img/hero-atmosphere-mobile.jpg" width="1080" height="1920">
+            <img class="hero__media" id="hero-media" src="img/hero-atmosphere.jpg" alt="" width="1920" height="1080">
+          </picture>
+          <div class="hero__veil"></div>
         </div>
-      </div>
-    </section>
-
-    <section id="about" class="section about">
-      <div class="container">
-        <div class="row">
-          <div class="col-lg-6">
-            <h2 class="wow fadeInUp">Обо мне</h2>
-            <p class="wow fadeInUp" data-wow-delay="0.3s">
-              Занимаюсь HTML-вёрсткой сайтов и интерфейсов веб-приложений: от лендингов и многостраничных сайтов до вёрстки интерфейсов крупных SPA-приложений на React и Angular.
-            </p>
-            <p class="wow fadeInUp" data-wow-delay="0.4s">
-              Использую компонентный подход и методологию БЭМ. Уделяю внимание структуре кода, повторному использованию компонентов и удобству дальнейшей поддержки проекта.
-            </p>
-            <p class="wow fadeInUp" data-wow-delay="0.5s">
-              Подбираю инструменты под задачи проекта: Sass/Less, Bootstrap, Material UI, Tailwind CSS и Angular Material. При необходимости подключаю и настраиваю JavaScript- и jQuery-библиотеки, плагины и готовые UI-компоненты. Добавляю CSS- и SVG-анимации, для более сложных анимаций использую GSAP.
-            </p>
-            <p class="wow fadeInUp" data-wow-delay="0.6s">
-              Применяю ИИ-инструменты, в том числе Cursor, сохраняя контроль над качеством результата. Развиваю собственные <a href="#pet-projects" class="link">пет-проекты</a>, в которых пробую новые инструменты и подходы.
-            </p>
-            <p class="wow fadeInUp" data-wow-delay="0.7s">
-              Проверяю соответствие вёрстки макету с помощью Pixel Perfect, корректность HTML — валидатором W3C. Тестирую адаптивность и отображение интерфейсов в популярных браузерах на разных устройствах, уделяю внимание производительности.
-            </p>
-          </div>
-          <div class="col-lg-6">
-            <div class="coding-anim" data-svg-src="img/hand-coding.svg" aria-hidden="true"></div>
+        <div class="hero__content">
+          <p class="hero__badge">Верстальщик 10+ лет · AI-разработчик</p>
+          <h1 class="hero__title">
+            Верстаю интерфейсы<br>
+            <span class="hero__accent">и создаю приложения с ИИ</span>
+          </h1>
+          <p class="hero__subtitle">
+            Адаптивная вёрстка: от лендингов до интерфейсов SPA на React и Angular. А с помощью ИИ могу разработать и полноценное приложение: понимаю процесс от макета до релиза.
+          </p>
+          <div class="hero__actions">
+            <a href="#works" class="btn btn-primary btn-lg">Смотреть работы</a>
+            <a href="https://t.me/avadiev" class="btn btn-outline-primary btn-lg" target="_blank" rel="noopener noreferrer">
+              <i class="bi bi-telegram" aria-hidden="true"></i> Обсудить задачу
+            </a>
           </div>
         </div>
       </div>
+      <p class="hero__hint" aria-hidden="true">Scroll ↓</p>
     </section>
 
-    <section id="skills" class="section skills">
-      <div class="container">
-        <h2 class="wow fadeInUp">Мои навыки</h2>
-        <div id="skills-wrap" class="row">
-          <div class="skills__item col-sm-6 col-lg-4 wow fadeInUp" data-wow-delay="0.2s">
-            <div class="card">
-              <div class="card-body">
-                <div class="card-icon">
-                  <lord-icon class="icon" src="https://cdn.lordicon.com/buqfvmsj.json" trigger="loop" delay="5000"
-                    colors="primary:#1f1dc3,secondary:#fda30d">
-                  </lord-icon>
-                </div>
-                <h4 class="card-title">HTML5 / CSS3</h4>
-                <ul>
-                  <li>Семантичная, валидная вёрстка</li>
-                  <li>Flexbox / Grid</li>
-                  <li>Адаптив и PixelPerfect</li>
-                  <li>CSS-анимации, SVG и GSAP</li>
-                </ul>
+    <section id="works" class="works">
+      <div class="section-merge" data-merge>
+        <header class="section-merge__chapter section-merge__chapter--work">
+          <div class="section-merge__visual section-merge__visual--work" aria-hidden="true">
+            <div class="section-merge__film" data-depth="0.2">
+              <div class="section-merge__sprocket section-merge__sprocket--l"></div>
+              <div class="section-merge__frames">
+                <figure class="section-merge__frame">
+                  <img src="img/works-img/pediatric-nutrition/screen-1.webp" alt="" loading="lazy" decoding="async">
+                  <figcaption>КАДР 01</figcaption>
+                </figure>
+                <figure class="section-merge__frame">
+                  <img src="img/works-img/reelgenie/reelgenie-homepage.webp" alt="" loading="lazy" decoding="async">
+                  <figcaption>КАДР 02</figcaption>
+                </figure>
+                <figure class="section-merge__frame">
+                  <img src="img/works-img/pharmpolymer/screen-1.webp" alt="" loading="lazy" decoding="async">
+                  <figcaption>КАДР 03</figcaption>
+                </figure>
+                <figure class="section-merge__frame">
+                  <img src="img/works-img/bdswiss/bdswiss.webp" alt="" loading="lazy" decoding="async">
+                  <figcaption>КАДР 04</figcaption>
+                </figure>
+              </div>
+              <div class="section-merge__sprocket section-merge__sprocket--r"></div>
+            </div>
+            <div class="section-merge__viewfinder" data-depth="0.45"></div>
+            <div class="section-merge__veil section-merge__veil--work"></div>
+          </div>
+          <div class="section-merge__chapter-inner">
+            <p class="lab-kicker">01 / WORK</p>
+            <h2 class="lab-title">Мои работы</h2>
+          </div>
+        </header>
+        <div class="section-merge__body works__body">
+          <div class="works__pin" id="works-pin">
+            <!-- Заголовок внутри pin: остаётся под шапкой, пока крутится галерея -->
+            <div class="container works__intro">
+              <div class="section-merge__body-heading" data-merge-heading aria-hidden="true">
+                <p class="lab-title">Мои работы</p>
               </div>
             </div>
-          </div>
-
-          <div class="skills__item col-sm-6 col-lg-4 wow fadeInUp" data-wow-delay="0.3s">
-            <div class="card">
-              <div class="card-body">
-                <div class="card-icon">
-                  <lord-icon class="icon" src="https://cdn.lordicon.com/jvucoldz.json" trigger="loop" delay="5000"
-                    colors="primary:#1f1dc3,secondary:#fda30d">
-                  </lord-icon>
-                </div>
-                <h4 class="card-title">Sass / Less + BEM</h4>
-                <ul>
-                  <li>Блоки, элементы, модификаторы</li>
-                  <li>Понятная структура стилей</li>
-                  <li>Масштабируемость без конфликтов</li>
-                  <li>Удобство поддержки чужого кода</li>
-                </ul>
+            <div class="works__stage">
+              <div class="works__film-deco" aria-hidden="true">
+                <div class="works__film-sprocket works__film-sprocket--t"></div>
+                <div class="works__film-band"></div>
+                <div class="works__film-sprocket works__film-sprocket--b"></div>
+                <div class="works__film-veil"></div>
               </div>
-            </div>
-          </div>
-
-          <div class="skills__item col-sm-6 col-lg-4 wow fadeInUp" data-wow-delay="0.4s">
-            <div class="card">
-              <div class="card-body">
-                <div class="card-icon">
-                  <lord-icon class="icon" src="https://cdn.lordicon.com/dtgezzsi.json" trigger="loop" delay="5000"
-                    colors="primary:#1f1dc3,secondary:#fda30d">
-                  </lord-icon>
-                </div>
-                <h4 class="card-title">React / Angular</h4>
-                <ul>
-                  <li>Компонентная вёрстка</li>
-                  <li>Переиспользуемые UI-блоки</li>
-                  <li>Работа с готовыми библиотеками компонентов</li>
-                  <li>Адаптация макета под фреймворк</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div class="skills__item col-sm-6 col-lg-4 wow fadeInUp" data-wow-delay="0.6s">
-            <div class="card">
-              <div class="card-body">
-                <div class="card-icon">
-                  <lord-icon class="icon" src="https://cdn.lordicon.com/fgkmrslx.json" trigger="loop" delay="5000"
-                    colors="primary:#1f1dc3,secondary:#fda30d">
-                  </lord-icon>
-                </div>
-                <h4 class="card-title">Photoshop / Figma</h4>
-                <ul>
-                  <li>Нарезка изображений из макета</li>
-                  <li>Экспорт SVG иконок и изображений</li>
-                  <li>Экспорт стилей для ускоренной верстки</li>
-                  <li>Оптимизация картинок (WebP)</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div class="skills__item col-sm-6 col-lg-4 wow fadeInUp" data-wow-delay="0.8s">
-            <div class="card">
-              <div class="card-body">
-                <div class="card-icon">
-                  <lord-icon class="icon" src="https://cdn.lordicon.com/pndvzexs.json" trigger="loop" delay="5000"
-                    colors="primary:#1f1dc3,secondary:#fda30d">
-                  </lord-icon>
-                </div>
-                <h4 class="card-title">Bootstrap / Material UI / Tailwind CSS</h4>
-                <ul>
-                  <li>Готовые UI-компоненты</li>
-                  <li>Кастомизация под дизайн</li>
-                  <li>Высокая скорость разработки</li>
-                  <li>Адаптив и сетка из коробки</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <div class="skills__item col-sm-6 col-lg-4 wow fadeInUp" data-wow-delay="1s">
-            <div class="card">
-              <div class="card-body">
-                <div class="card-icon">
-                  <lord-icon class="icon" src="https://cdn.lordicon.com/ochimkct.json" trigger="loop" delay="5000"
-                    colors="primary:#1f1dc3,secondary:#fda30d">
-                  </lord-icon>
-                </div>
-                <h4 class="card-title">Git / GitHub</h4>
-                <ul>
-                  <li>Ведение истории проекта</li>
-                  <li>Совместная работа с командой</li>
-                  <li>Ветки и pull request</li>
-                  <li>Публикация на GitHub Pages</li>
-                </ul>
-              </div>
+              <div class="works__track" id="works-wrap"></div>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="process" class="section process">
+    <section id="pet-projects" class="pet-projects">
       <div class="container">
-        <h2>Процесс верстки</h2>
-        <div class="row steps">
-          <div class="col-lg-2 col-md-4 col-6">
-            <div class="step wow zoomIn" data-wow-delay="0.2s">
-              <div class="step__number">1</div>
-              <div class="step__icon">
-                <span class="icon-scissors"></span>
-              </div>
-              <div class="step__name">Работа с<br> макетом</div>
-            </div>
-          </div>
-          <div class="col-lg-2 col-md-4 col-6">
-            <div class="step wow zoomIn" data-wow-delay="0.4s">
-              <div class="step__number">2</div>
-              <div class="step__icon">
-                <span class="icon-html5"></span>
-              </div>
-              <div class="step__name">Верстка<br> контента</div>
-            </div>
-          </div>
-          <div class="col-lg-2 col-md-4 col-6">
-            <div class="step wow zoomIn" data-wow-delay="0.6s">
-              <div class="step__number">3</div>
-              <div class="step__icon">
-                <span class="icon-css3"></span>
-              </div>
-              <div class="step__name">Стилизация<br> сайта</div>
-            </div>
-          </div>
-          <div class="col-lg-2 col-md-4 col-6">
-            <div class="step wow zoomIn" data-wow-delay="0.8s">
-              <div class="step__number">4</div>
-              <div class="step__icon">
-                <span class="icon-mobile"></span>
-              </div>
-              <div class="step__name">Адаптивная<br> верстка</div>
-            </div>
-          </div>
-          <div class="col-lg-2 col-md-4 col-6">
-            <div class="step wow zoomIn" data-wow-delay="1s">
-              <div class="step__number">5</div>
-              <div class="step__icon">
-                <span class="icon-chrome"></span>
-              </div>
-              <div class="step__name">Проверка в<br> браузерах</div>
-            </div>
-          </div>
-          <div class="col-lg-2 col-md-4 col-6">
-            <div class="step wow zoomIn" data-wow-delay="1.2s">
-              <div class="step__number">6</div>
-              <div class="step__icon">
-                <span class="icon-warning"></span>
-              </div>
-              <div class="step__name">Устранение<br> ошибок</div>
-            </div>
-          </div>
-        </div>
-
-        <h4 class="text-center wow fadeInUp">Используемые инструменты, технологии</h4>
-        <!-- Slider -->
-        <div id="tools" class="swiper wow fadeInUp" data-wow-delay="0.2s">
-          <div class="swiper-wrapper">
-            <div class="swiper-slide">
-              <img src="./img/logos/html-css.webp" alt="HTML/CSS" loading="lazy" decoding="async" width="300"
-                height="180">
-            </div>
-            <div class="swiper-slide">
-              <img src="./img/logos/js.webp" alt="Js" loading="lazy" decoding="async" width="300" height="180">
-            </div>
-            <div class="swiper-slide">
-              <img src="./img/logos/jquery.webp" alt="Jquery" loading="lazy" decoding="async" width="300" height="180">
-            </div>
-            <div class="swiper-slide">
-              <img src="./img/logos/sass.webp" alt="Sass" loading="lazy" decoding="async" width="300" height="180">
-            </div>
-            <div class="swiper-slide">
-              <img src="./img/logos/less.webp" alt="Less" loading="lazy" decoding="async" width="300" height="180">
-            </div>
-            <div class="swiper-slide">
-              <img src="./img/logos/photoshop.webp" alt="Photoshop" loading="lazy" decoding="async" width="300"
-                height="180">
-            </div>
-            <div class="swiper-slide">
-              <img src="./img/logos/figma.webp" alt="Figma" loading="lazy" decoding="async" width="300" height="180">
-            </div>
-            <div class="swiper-slide">
-              <img src="./img/logos/vscode.webp" alt="VS Code" loading="lazy" decoding="async" width="300" height="180">
-            </div>
-            <div class="swiper-slide">
-              <img src="./img/logos/cursor.webp" alt="Cursor" loading="lazy" decoding="async" width="300" height="180">
-            </div>
-          </div>
-        </div>
-        <!-- /Slider -->
+        <p class="lab-kicker">02 / LAB</p>
+        <h2 class="lab-title">Пет-проекты</h2>
+        <p class="lab-lead pet-projects__lead">Полноценные приложения, собранные с помощью ИИ: React, Angular, NestJS, Python и Telegram-боты. Создам любой ваш проект — <a href="#contact" class="link">обращайтесь</a>.</p>
+        <div id="pet-projects-wrap" class="row pet-projects-wrap"></div>
       </div>
     </section>
 
-    <section id="works" class="section works">
-      <div class="container">
-        <h2 class="wow fadeInUp">Мои работы</h2>
-        <div id="works-wrap" class="row works-wrap direction-reveal direction-reveal--demo-slide">
-          <!-- карточки рендерятся из js/works-data.js -->
-        </div>
-        <div class="works-actions text-center">
-          <button type="button" id="works-show-more" class="btn btn-outline-primary btn-lg mx-auto wow fadeInUp" data-wow-delay="0.2s" hidden aria-expanded="false">
-            Показать еще
-          </button>
+    <section id="about" class="about">
+      <div class="section-merge" data-merge>
+        <header class="section-merge__chapter section-merge__chapter--about">
+          <div class="section-merge__visual section-merge__visual--about" aria-hidden="true">
+            <div class="section-merge__grain" data-depth="0.06"></div>
+            <div class="section-merge__code-rain" data-depth="0.12"></div>
+            <div class="section-merge__orbit section-merge__orbit--a" data-depth="0.18"></div>
+            <div class="section-merge__orbit section-merge__orbit--b" data-depth="0.28"></div>
+            <div class="section-merge__nodes" data-depth="0.24">
+              <span class="section-merge__node section-merge__node--1"></span>
+              <span class="section-merge__node section-merge__node--2"></span>
+              <span class="section-merge__node section-merge__node--3"></span>
+              <span class="section-merge__node section-merge__node--4"></span>
+              <span class="section-merge__node section-merge__node--5"></span>
+              <span class="section-merge__link section-merge__link--1"></span>
+              <span class="section-merge__link section-merge__link--2"></span>
+              <span class="section-merge__link section-merge__link--3"></span>
+              <span class="section-merge__link section-merge__link--4"></span>
+            </div>
+            <div class="section-merge__brackets" data-depth="0.35">
+              <span>{</span><span>}</span>
+            </div>
+            <span class="section-merge__glyph" data-depth="0.42" style="--x:12%;--y:24%">&lt;/&gt;</span>
+            <span class="section-merge__glyph" data-depth="0.38" style="--x:78%;--y:30%">=&gt;</span>
+            <span class="section-merge__glyph section-merge__glyph--soft" data-depth="0.32" style="--x:18%;--y:72%">01</span>
+            <span class="section-merge__glyph section-merge__glyph--soft" data-depth="0.36" style="--x:72%;--y:76%">10</span>
+          </div>
+          <div class="section-merge__chapter-inner">
+            <p class="lab-kicker">03 / ABOUT</p>
+            <h2 class="lab-title">Обо мне</h2>
+            <p class="lab-lead">Верстка + разработка с ИИ: от макета до релиза</p>
+          </div>
+        </header>
+        <div class="section-merge__body">
+          <div class="container">
+            <div class="section-merge__body-heading" data-merge-heading aria-hidden="true">
+              <p class="lab-title">Обо мне</p>
+            </div>
+            <div class="about__copy">
+              <p>Меня зовут Арсен Вадиев. Верстаю более 10 лет: лендинги, многостраничные сайты и интерфейсы крупных SPA-приложений на React и Angular. Могу взять проект с нуля по макету или подключиться к существующему и привести вёрстку в порядок: доработать адаптив, исправить расхождения с дизайном, разобрать накопившиеся стили. Превращаю макеты в аккуратную, адаптивную и удобную в поддержке вёрстку.</p>
+              <p><strong>Как работаю.</strong> Компонентный подход и БЭМ, структура стилей, которая не ломается при росте проекта. Подбираю инструменты под задачу: Sass/Less, Bootstrap, Material UI, Angular Material, Tailwind CSS, а для сложных анимаций использую GSAP. Сверяю вёрстку с макетом по Pixel Perfect, проверяю валидность через W3C, тестирую адаптивность в разных браузерах и на разных устройствах. Привык работать по макетам в Figma, вести проект в Git и принимать правки: результат должен быть предсказуемым — понятный код, сроки и честная обратная связь.</p>
+              <p><strong>Вёрстка и разработка с ИИ.</strong> Помимо вёрстки, я как AI-разработчик могу создать полноценное приложение: на React или Angular, с backend на NestJS, а также Telegram-бота и автоматизацию на Python. Мне это по силам потому, что я понимаю весь путь продукта: от макета и структуры интерфейса до архитектуры, данных, тестирования и публикации. В Cursor я ставлю ИИ точные задачи, проверяю код и отвечаю за итог — ИИ ускоряет реализацию, а решения и качество остаются за мной.</p>
+              <p><strong>Доказательство — мои <a href="#pet-projects" class="link">пет-проекты</a>.</strong> Это работающие приложения: генератор паролей и AI Prompt Studio на React, Recipe AI на Angular + NestJS, Telegram-бот для контроля патентов и десктоп-утилита на Python для кадровых документов. Вам нужна качественная вёрстка по макету или готовое приложение целиком — я возьму любую из этих задач.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
-    
-    <section id="pet-projects" class="section pet-projects">
-      <div class="container">
-        <h2 class="wow fadeInUp">Мои пет-проекты</h2>
-        <div id="pet-projects-wrap" class="row pet-projects-wrap">
-          <!-- карточки рендерятся из js/pet-projects-data.js -->
+
+    <section id="skills" class="skills">
+      <div class="section-merge" data-merge>
+        <header class="section-merge__chapter section-merge__chapter--skills">
+          <div class="section-merge__visual section-merge__visual--skills" aria-hidden="true">
+            <div class="section-merge__scan" data-depth="0.06"></div>
+            <div class="section-merge__tag-cloud" data-depth="0.16">
+              <span class="section-merge__cloud-tag section-merge__cloud-tag--lg" style="--x:8%;--y:12%">VS Code</span>
+              <span class="section-merge__cloud-tag" style="--x:28%;--y:8%">JetBrains</span>
+              <span class="section-merge__cloud-tag section-merge__cloud-tag--md" style="--x:52%;--y:14%">Cursor</span>
+              <span class="section-merge__cloud-tag" style="--x:74%;--y:9%">Git</span>
+              <span class="section-merge__cloud-tag section-merge__cloud-tag--lg" style="--x:88%;--y:22%">GitHub</span>
+              <span class="section-merge__cloud-tag" style="--x:6%;--y:32%">GitLab</span>
+              <span class="section-merge__cloud-tag section-merge__cloud-tag--md" style="--x:22%;--y:28%">Chrome</span>
+              <span class="section-merge__cloud-tag" style="--x:78%;--y:34%">Firefox</span>
+              <span class="section-merge__cloud-tag" style="--x:92%;--y:42%">Safari</span>
+              <span class="section-merge__cloud-tag section-merge__cloud-tag--lg" style="--x:4%;--y:52%">PostgreSQL</span>
+              <span class="section-merge__cloud-tag" style="--x:18%;--y:48%">MySQL</span>
+              <span class="section-merge__cloud-tag section-merge__cloud-tag--md" style="--x:84%;--y:54%">ESLint</span>
+              <span class="section-merge__cloud-tag" style="--x:10%;--y:68%">Webpack</span>
+              <span class="section-merge__cloud-tag section-merge__cloud-tag--md" style="--x:30%;--y:72%">Figma</span>
+              <span class="section-merge__cloud-tag" style="--x:72%;--y:68%">Docker</span>
+              <span class="section-merge__cloud-tag section-merge__cloud-tag--lg" style="--x:90%;--y:74%">React</span>
+              <span class="section-merge__cloud-tag" style="--x:14%;--y:86%">Angular</span>
+              <span class="section-merge__cloud-tag section-merge__cloud-tag--md" style="--x:42%;--y:88%">Vue</span>
+              <span class="section-merge__cloud-tag" style="--x:64%;--y:84%">Slack</span>
+              <span class="section-merge__cloud-tag" style="--x:82%;--y:90%">JIRA</span>
+            </div>
+            <div class="section-merge__veil section-merge__veil--skills"></div>
+          </div>
+          <div class="section-merge__chapter-inner">
+            <p class="lab-kicker">04 / SKILLS</p>
+            <h2 class="lab-title">Стек и инструменты</h2>
+          </div>
+        </header>
+        <div class="section-merge__body">
+          <div class="container">
+            <div class="section-merge__body-heading" data-merge-heading aria-hidden="true">
+              <p class="lab-title">Стек и инструменты</p>
+            </div>
+            <div class="skills__group">
+              <h3 class="skills__group-title">Вёрстка</h3>
+              <div class="skills__list">
+                <article class="skills__item">
+                  <h4 class="skills__title">HTML5 / CSS3</h4>
+                  <ul class="skills__body">
+                    <li>Семантичная, валидная вёрстка</li>
+                    <li>Flexbox / Grid</li>
+                    <li>Адаптив и PixelPerfect</li>
+                    <li>CSS-анимации, SVG и GSAP</li>
+                  </ul>
+                </article>
+                <article class="skills__item">
+                  <h4 class="skills__title">Sass / Less + BEM</h4>
+                  <ul class="skills__body">
+                    <li>Блоки, элементы, модификаторы</li>
+                    <li>Понятная структура стилей</li>
+                    <li>Масштабируемость без конфликтов</li>
+                    <li>Удобство поддержки чужого кода</li>
+                  </ul>
+                </article>
+                <article class="skills__item">
+                  <h4 class="skills__title">React / Angular</h4>
+                  <ul class="skills__body">
+                    <li>Компонентная вёрстка</li>
+                    <li>Переиспользуемые UI-блоки</li>
+                    <li>Работа с готовыми библиотеками компонентов</li>
+                    <li>Адаптация макета под фреймворк</li>
+                  </ul>
+                </article>
+                <article class="skills__item">
+                  <h4 class="skills__title">Photoshop / Figma</h4>
+                  <ul class="skills__body">
+                    <li>Нарезка изображений из макета</li>
+                    <li>Экспорт SVG иконок и изображений</li>
+                    <li>Экспорт стилей для ускоренной верстки</li>
+                    <li>Оптимизация картинок (WebP)</li>
+                  </ul>
+                </article>
+                <article class="skills__item">
+                  <h4 class="skills__title">Bootstrap / MUI / Tailwind</h4>
+                  <ul class="skills__body">
+                    <li>Готовые UI-компоненты</li>
+                    <li>Кастомизация под дизайн</li>
+                    <li>Быстрый старт проекта на готовой системе</li>
+                    <li>Адаптив и сетка из коробки</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+            <div class="skills__group">
+              <h3 class="skills__group-title">Разработка и автоматизация</h3>
+              <div class="skills__list">
+                <article class="skills__item">
+                  <h4 class="skills__title">AI-разработка приложений</h4>
+                  <ul class="skills__body">
+                    <li>Cursor: от идеи до работающего приложения</li>
+                    <li>React, Angular, NestJS, Python</li>
+                    <li>Ревью, рефакторинг и тестирование кода</li>
+                    <li>Промпты и правила проекта для стабильного результата</li>
+                  </ul>
+                </article>
+                <article class="skills__item">
+                  <h4 class="skills__title">Python / Telegram-боты</h4>
+                  <ul class="skills__body">
+                    <li>Telegram Bot API, Google Apps Script</li>
+                    <li>Автоматизация Excel, CSV и Word</li>
+                    <li>Десктоп-утилиты (Tkinter, PyInstaller)</li>
+                    <li>Уведомления и ежедневные проверки по расписанию</li>
+                  </ul>
+                </article>
+                <article class="skills__item">
+                  <h4 class="skills__title">Git / GitHub</h4>
+                  <ul class="skills__body">
+                    <li>Ведение истории проекта</li>
+                    <li>Совместная работа с командой</li>
+                    <li>Ветки и pull request</li>
+                    <li>Публикация на GitHub Pages</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <section id="process" class="process">
+      <div class="process__pin" id="process-pin">
+        <div class="process__decor" aria-hidden="true">
+          <span class="process__orb process__orb--a"></span>
+          <span class="process__orb process__orb--b"></span>
+          <span class="process__orb process__orb--c process__decor-extra"></span>
+          <span class="process__orb process__orb--d process__decor-extra"></span>
+          <span class="process__line process__line--h"></span>
+          <span class="process__line process__line--v"></span>
+          <span class="process__line process__line--h2 process__decor-extra"></span>
+          <span class="process__ring process__ring--a"></span>
+          <span class="process__ring process__ring--b process__decor-extra"></span>
+          <span class="process__plus"></span>
+          <span class="process__plus process__plus--b process__decor-extra"></span>
+          <span class="process__dash process__dash--a"></span>
+          <span class="process__dash process__dash--b process__decor-extra"></span>
+          <span class="process__dash process__dash--c process__decor-extra"></span>
+          <span class="process__grid-dot process__grid-dot--1"></span>
+          <span class="process__grid-dot process__grid-dot--2"></span>
+          <span class="process__grid-dot process__grid-dot--3 process__decor-extra"></span>
+          <span class="process__grid-dot process__grid-dot--4 process__decor-extra"></span>
+          <span class="process__grid-dot process__grid-dot--5 process__decor-extra"></span>
+        </div>
+        <div class="process__levels" id="process-levels">
+          <article class="process__level process__level--chapter">
+            <div class="process__level-inner">
+              <span class="process__level-num">05 / PROCESS</span>
+              <h3 class="process__level-title">Таймлайн сборки</h3>
+              <p class="process__level-text">Четыре шага от макета до предсказуемой сдачи.</p>
+            </div>
+          </article>
+          <article class="process__level">
+            <div class="process__level-inner">
+              <span class="process__level-num">Шаг 1</span>
+              <h3 class="process__level-title">Работа с макетом</h3>
+              <p class="process__level-text">Изучаю макет в Figma: сетку, отступы, состояния элементов и приоритеты.</p>
+            </div>
+          </article>
+          <article class="process__level">
+            <div class="process__level-inner">
+              <span class="process__level-num">Шаг 2</span>
+              <h3 class="process__level-title">Вёрстка и стили</h3>
+              <p class="process__level-text">Семантика, БЭМ и компоненты — как в макете.</p>
+            </div>
+          </article>
+          <article class="process__level">
+            <div class="process__level-inner">
+              <span class="process__level-num">Шаг 3</span>
+              <h3 class="process__level-title">Адаптив и браузеры</h3>
+              <p class="process__level-text">От мобилки до десктопа, в разных браузерах.</p>
+            </div>
+          </article>
+          <article class="process__level">
+            <div class="process__level-inner">
+              <span class="process__level-num">Шаг 4</span>
+              <h3 class="process__level-title">Контроль качества и сдача</h3>
+              <p class="process__level-text">Pixel Perfect, валидность, производительность — затем сдача.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="exit">
+      <div class="container">
+        <p class="lab-kicker">06 / OUTRO</p>
+        <h2 class="lab-title">Готов к следующему проекту</h2>
+        <p class="exit__text">
+          Нужна вёрстка лендинга, SPA или интерфейс по макету, или приложение, бот, автоматизация «под ключ»?<br> Расскажите о задаче. Обсудим сроки и детали.<br> Открыт к фрилансу и удалённой работе.
+        </p>
+        <a href="https://t.me/avadiev" class="btn btn-primary btn-lg gap-2" target="_blank" rel="noopener noreferrer">
+          <i class="bi bi-telegram" aria-hidden="true"></i>
+          Написать в Telegram
+        </a>
+        <p class="exit__text">
+          Email: <a class="link" href="mailto:ars000@rambler.ru" rel="noopener noreferrer">ars000@rambler.ru</a>
+        </p>
       </div>
     </section>
   </main>
-  <!-- /Content -->
 
-  <!-- Modal -->
   <div id="myModal" class="modal fade" tabindex="-1" aria-labelledby="modalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
           <div class="container d-flex justify-content-between align-items-center">
             <h5 class="modal-title" id="modalLabel"></h5>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
         </div>
         <div class="modal-body">
           <div class="container">
             <div class="row">
               <div class="col-lg-9">
-                <!-- Slider -->
                 <div id="project-imgs" class="swiper">
-                  <div class="swiper-wrapper">
-                    <!-- контент вставляется из js -->
-                  </div>
+                  <div class="swiper-wrapper"></div>
                   <div class="swiper-button-next"></div>
                   <div class="swiper-button-prev"></div>
-                  <div class="swiper-pagination"></div>
                 </div>
-                <!-- /Slider -->
               </div>
               <div class="col-lg-3">
                 <h5 class="mt-3 mt-lg-0">Описание</h5>
@@ -430,10 +517,7 @@
       </div>
     </div>
   </div>
-  <!-- /Modal -->
 
-  <!-- JS -->
-  <script src="https://cdn.lordicon.com/lordicon.js" defer></script>
   <script src="./js/scripts.js" type="module"></script>
 </body>
 
